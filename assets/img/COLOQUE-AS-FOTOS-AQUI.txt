@@ -1,0 +1,7 @@
+Coloque aqui:
+- capa.jpg ......... imagem enquanto o vídeo carrega
+- apresentacao.jpg . foto da seção Apresentação
+- logo.png ......... LOGO DO GRUPO (opcional). Também aceita logo.svg, logo.webp ou logo.jpg.
+                     Se existir, ela substitui o nome escrito no topo e no início.
+                     Se não existir, o site mostra o nome em letras (config.js > grupo.nome).
+                     Dica: PNG ou SVG com fundo transparente fica muito melhor.

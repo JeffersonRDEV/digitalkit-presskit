@@ -1,0 +1,1 @@
+Coloque aqui as fotos da galeria: 1.jpg, 2.jpg, 3.jpg... (liste os nomes em js/config.js > galeria).

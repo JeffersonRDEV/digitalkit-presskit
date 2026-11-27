@@ -1,0 +1,50 @@
+/* =====================================================================
+   TEMA DE CORES  —  edite SÓ este arquivo para mudar a cara do site
+   ---------------------------------------------------------------------
+   Dica: no VS Code, passe o mouse sobre a cor para abrir o seletor.
+   Para outro cliente, troque as 4 cores de "MARCA" e pronto.
+   ===================================================================== */
+
+:root {
+  /* ---------- MARCA (cores principais do cliente) ---------- */
+  --cor-primaria:   #f5b301;  /* dourado — botões, destaques        */
+  --cor-secundaria: #e4572e;  /* laranja/telha — detalhes, degradês */
+  --cor-acento:     #1db954;  /* verde — Spotify/WhatsApp           */
+  --cor-texto-botao:#1a1208;  /* texto dentro dos botões primários  */
+
+  /* ---------- FONTES ---------- */
+  --fonte-titulo: "Bebas Neue", "Impact", sans-serif;
+  --fonte-texto:  "Poppins", "Segoe UI", system-ui, sans-serif;
+
+  /* ---------- TAMANHO DA LOGO (quando existir assets/img/logo.*) ---------- */
+  --logo-topo-altura:     88px;   /* logo no menu fixo do topo (até ~64px)   */
+  --logo-inicio-altura:   380px;  /* logo grande no início, sobre o vídeo     */
+  --logo-inicio-largura:  660px;  /* largura máxima da logo no início         */
+
+  /* ---------- VÍDEO DE FUNDO ---------- */
+  --video-escurecer: 0.55;    /* 0 = vídeo limpo · 1 = totalmente escuro */
+
+  /* ---------- MAPA DE PALCO (rider) ---------- */
+  --palco-piso:     #2a2118;  /* cor do chão do palco */
+  --palco-linhas:   rgba(255, 255, 255, 0.07);
+
+  /* ---------- MODO CLARO ---------- */
+  --fundo:          #fbf7f0;
+  --fundo-alt:      #f2ebdf;
+  --cartao:         #ffffff;
+  --texto:          #1f1a14;
+  --texto-suave:    #6b6157;
+  --borda:          rgba(31, 26, 20, 0.12);
+  --sombra:         0 10px 30px rgba(60, 40, 10, 0.12);
+}
+
+/* ---------- MODO ESCURO ---------- */
+:root[data-theme="dark"] {
+  --fundo:          #0e0c0a;
+  --fundo-alt:      #17130f;
+  --cartao:         #1e1914;
+  --texto:          #f6efe4;
+  --texto-suave:    #b3a796;
+  --borda:          rgba(246, 239, 228, 0.12);
+  --sombra:         0 10px 30px rgba(0, 0, 0, 0.45);
+}
