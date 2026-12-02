@@ -38,8 +38,14 @@ Esse script cria:
    - E-mail: o mesmo que você colocou no `setup.sql`
    - Senha: uma senha provisória
    - Marque **Auto Confirm User**
-2. **Authentication › Sign In / Providers › Email**: **desligue** "Allow new users to sign up" e salve.
-   Assim ninguém consegue criar conta sozinho.
+2. **Authentication › Sign In / Providers**, no bloco **User Signups** (no topo):
+   **desligue** "Allow new users to sign up" e salve. Assim ninguém consegue criar conta sozinho.
+   > ⚠️ **Não** desligue o provedor **Email** (na lista de provedores mais abaixo). Ele precisa ficar **ligado**,
+   > senão o login dá o erro "Email logins are disabled" e o cliente não consegue entrar nem trocar a senha.
+
+> As senhas não ficam no `setup.sql`: elas são do sistema de login do Supabase.
+> O cliente troca a senha no painel (**Minha conta › Trocar senha**) ou pelo link **Esqueci minha senha**.
+> Você também pode redefinir em **Authentication › Users** › (⋯) no usuário.
 
 ## 5. Recuperação de senha
 
@@ -106,6 +112,7 @@ Fotos grandes de celular são reduzidas automaticamente antes do envio.
 |---|---|
 | "O banco ainda não foi preparado" | Rode o `supabase/setup.sql` (passo 3) |
 | "Este e-mail não tem permissão" | O e-mail do login não está na tabela `admins`. Rode: `insert into public.admins (email) values ('email@do.cliente');` |
+| "Email logins are disabled" | O provedor Email foi desligado. Em Authentication › Sign In / Providers › **Email**, ligue de novo (deixe desligado só o "Allow new users to sign up") |
 | "E-mail ou senha incorretos" | Confira em Authentication › Users; dá para redefinir a senha por lá |
 | Site mostra o conteúdo de exemplo | O cliente ainda não clicou em **Salvar** no painel, ou o `supabase-config.js` está vazio |
 | Abriu o painel e apareceu "Modo demonstração" | O `js/supabase-config.js` não foi preenchido |

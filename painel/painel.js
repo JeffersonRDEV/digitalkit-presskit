@@ -52,6 +52,7 @@
   function traduzirErro(e) {
     const m = String((e && (e.message || e.error_description)) || e || "");
     if (/Invalid login credentials/i.test(m)) return "E-mail ou senha incorretos.";
+    if (/Email logins are disabled|provider is not enabled/i.test(m)) return "O login por e-mail está desligado no Supabase (Authentication › Sign In / Providers › Email). Peça ao responsável pelo site para ligar.";
     if (/Email not confirmed/i.test(m)) return "E-mail ainda não confirmado. Confira sua caixa de entrada.";
     if (/relation .*does not exist|Could not find the table/i.test(m)) return "O banco ainda não foi preparado (rode o arquivo supabase/setup.sql no Supabase).";
     if (/row-level security|violates|permission|not authorized|Unauthorized/i.test(m)) return "Sem permissão. Este e-mail não está autorizado a editar o site.";
