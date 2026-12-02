@@ -13,6 +13,9 @@
       try { t = localStorage.getItem("tema"); } catch (e) {}
       if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
       document.documentElement.setAttribute("data-theme", t);
+      // Esconde o conteúdo por um instante enquanto ele chega do Supabase
+      document.documentElement.classList.add("carregando");
+      setTimeout(function () { document.documentElement.classList.remove("carregando"); }, 8000);
     })();
   </script>
 
@@ -167,7 +170,7 @@
     </section>
 
     <!-- ================= RIDER TÉCNICO ================= -->
-    <!-- Conteúdo em js/config.js > rider. Para editar o mapa arrastando: abra index.html?editar -->
+    <!-- Conteúdo editado pelo painel (painel/) ou em js/config.js > rider -->
     <section class="secao secao-alt" id="rider">
       <div class="container">
         <div class="titulo-secao revelar">
@@ -202,20 +205,6 @@
             <span class="publico-rotulo pr-dir">👥 PÚBLICO</span>
             <div class="palco palco-360" id="palco360"></div>
           </div>
-        </div>
-
-        <!-- Painel de edição: aparece só com ?editar no endereço -->
-        <div class="rider-editor" id="riderEditor" hidden>
-          <p><strong>✏️ Modo edição</strong>: arraste os itens. Duplo clique renomeia e o × remove.</p>
-          <div class="editor-linha">
-            <input id="novoIcone" value="🎤" maxlength="4" aria-label="Ícone (emoji)">
-            <input id="novoNome" placeholder="Nome do item (ex.: Surdo)" aria-label="Nome do item">
-            <button class="btn btn-primario btn-pequeno" id="addItem">+ Adicionar</button>
-            <button class="btn btn-contorno btn-pequeno" id="resetPalco">Restaurar do config.js</button>
-          </div>
-          <label for="codigoPalco">Cole este código em <code>js/config.js</code>, no lugar do <code>itens: [...]</code> de <strong id="nomePalcoEditado"></strong>:</label>
-          <textarea id="codigoPalco" readonly rows="8"></textarea>
-          <button class="btn btn-primario btn-pequeno" id="copiarCodigo">📋 Copiar código</button>
         </div>
 
         <div class="rider-info">
@@ -309,7 +298,10 @@
   </div>
 
   <script src="js/config.js"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/dados.js"></script>
   <script src="js/main.js"></script>
   <script src="js/rider.js"></script>
+  <script src="js/iniciar.js"></script>
 </body>
 </html>

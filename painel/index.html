@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Painel do Presskit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- tema.css só para pegar as cores padrão do site -->
+  <link rel="stylesheet" href="../css/tema.css">
+  <link rel="stylesheet" href="painel.css">
+</head>
+<body>
+
+  <!-- ================= LOGIN ================= -->
+  <section class="tela-login" id="telaLogin" hidden>
+    <form class="cartao-login" id="formLogin">
+      <div class="marca">🎤 <span>Painel</span> do Presskit</div>
+      <p class="sub" id="loginNomeGrupo">Entre para editar o seu site</p>
+
+      <div id="avisoDemo" class="aviso-demo" hidden>
+        <strong>Modo demonstração</strong>
+        <p>O Supabase ainda não foi configurado (<code>js/supabase-config.js</code>).
+        As alterações ficam salvas só neste navegador.</p>
+        <button type="button" class="btn btn-primario largo" id="entrarDemo">Entrar no modo demonstração</button>
+      </div>
+
+      <div id="camposLogin">
+        <label>E-mail
+          <input type="email" id="loginEmail" autocomplete="username" required>
+        </label>
+        <label>Senha
+          <input type="password" id="loginSenha" autocomplete="current-password" required>
+        </label>
+        <button class="btn btn-primario largo" type="submit" id="btnEntrar">Entrar</button>
+        <button class="link" type="button" id="esqueciSenha">Esqueci minha senha</button>
+      </div>
+      <p class="msg" id="loginMsg"></p>
+    </form>
+  </section>
+
+  <!-- ================= NOVA SENHA (link de recuperação) ================= -->
+  <section class="tela-login" id="telaNovaSenha" hidden>
+    <form class="cartao-login" id="formNovaSenha">
+      <div class="marca">🔐 Nova senha</div>
+      <label>Digite a nova senha (mínimo 8 caracteres)
+        <input type="password" id="novaSenha" minlength="8" autocomplete="new-password" required>
+      </label>
+      <button class="btn btn-primario largo" type="submit">Salvar nova senha</button>
+      <p class="msg" id="novaSenhaMsg"></p>
+    </form>
+  </section>
+
+  <!-- ================= PAINEL ================= -->
+  <div class="app" id="app" hidden>
+    <aside class="lateral" id="lateral">
+      <div class="marca">🎤 <span>Painel</span></div>
+      <nav id="navSecoes"></nav>
+      <div class="lateral-rodape">
+        <a class="btn btn-contorno largo" href="../" target="_blank" rel="noopener">👁️ Ver site</a>
+        <button class="btn btn-fantasma largo" id="btnSair">Sair</button>
+      </div>
+    </aside>
+
+    <main class="conteudo">
+      <header class="barra">
+        <button class="btn-icone" id="btnMenu" aria-label="Menu">☰</button>
+        <h1 id="tituloSecao"></h1>
+        <span class="status" id="status"></span>
+        <button class="btn btn-primario" id="btnSalvar">💾 Salvar</button>
+      </header>
+      <div class="faixa-demo" id="faixaDemo" hidden>
+        Modo demonstração: as alterações ficam só neste navegador. Configure o Supabase para publicar de verdade.
+      </div>
+      <div class="secao" id="secao"></div>
+    </main>
+  </div>
+
+  <input type="file" id="arquivo" hidden>
+  <div class="toast" id="toast" role="status"></div>
+  <div class="carregando-tela" id="carregandoTela"><span></span></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/supabase-config.js"></script>
+  <script src="../js/dados.js"></script>
+  <script src="painel.js"></script>
+</body>
+</html>

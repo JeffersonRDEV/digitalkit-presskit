@@ -1,17 +1,27 @@
 /* =====================================================================
    LÓGICA DO PRESSKIT — normalmente você NÃO precisa mexer aqui.
-   O conteúdo vem de js/config.js
+   O conteúdo chega pronto de js/dados.js (Supabase ou js/config.js).
    ===================================================================== */
 
-(function () {
-  const C = CONFIG;
+function iniciarSite(C) {
   const $ = (s) => document.querySelector(s);
   const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const MODELO = C._modelo; // sem conteúdo salvo ainda: mostra avisos para quem está montando
 
-  /* Imagem com aviso caso o arquivo ainda não exista */
+  /* Esconde uma seção inteira (e o link dela no menu) quando está vazia */
+  function esconderSecao(id) {
+    const s = document.getElementById(id);
+    if (s) s.style.display = "none";
+    const a = document.querySelector(`.menu a[href="#${id}"]`);
+    if (a) a.parentElement.style.display = "none";
+  }
+
+  /* Imagem: se o arquivo não existir, mostra aviso (modelo) ou um quadro neutro */
   function img(src, alt, aviso) {
+    if (!src) return `<div class="sem-foto">📷${MODELO && aviso ? "<br>" + aviso : ""}</div>`;
+    const txt = MODELO ? `📷<br>${esc(aviso || src)}` : "📷";
     return `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy"
-      onerror="this.outerHTML='<div class=&quot;sem-foto&quot;>📷<br>${esc(aviso || src)}</div>'">`;
+      onerror="this.outerHTML='<div class=&quot;sem-foto&quot;>${txt}</div>'">`;
   }
 
   /* ---------- Identidade ---------- */
@@ -23,47 +33,54 @@
   document.title = `${nome} | Presskit`;
   $("#logo").innerHTML = nomeHTML;
   $("#heroTitulo").innerHTML = nomeHTML;
-  /* Logo automática: se existir assets/img/logo.(png|svg|webp|jpg|jpeg),
-     ela substitui o nome escrito no topo e no início. Se não existir,
-     continua o nome em letras. */
-  // Maiúsculas também: na internet (GitHub Pages, hospedagens) "logo.PNG" ≠ "logo.png"
+
+  /* Logo: 1) a enviada pelo painel  2) assets/img/logo.*  3) nome em letras */
+  function usarLogo(src) {
+    const tag = `<img src="${esc(src)}" alt="${esc(nome)}">`;
+    ["#logo", "#heroTitulo"].forEach((s) => { $(s).innerHTML = tag; $(s).classList.add("com-logo"); });
+  }
   const EXT_LOGO = ["png", "PNG", "svg", "SVG", "webp", "WEBP", "jpg", "JPG", "jpeg", "JPEG"];
+  const candidatos = C.logo ? [C.logo] : EXT_LOGO.map((e) => `assets/img/logo.${e}`);
   (function procurarLogo(i) {
-    if (i >= EXT_LOGO.length) return;            // nenhuma logo: fica o texto
-    const src = `assets/img/logo.${EXT_LOGO[i]}`;
+    if (i >= candidatos.length) return;            // nenhuma logo: fica o texto
     const teste = new Image();
-    teste.onload = () => {
-      const tag = `<img src="${src}" alt="${esc(nome)}">`;
-      $("#logo").innerHTML = tag;
-      $("#logo").classList.add("com-logo");
-      $("#heroTitulo").innerHTML = tag;
-      $("#heroTitulo").classList.add("com-logo");
-    };
+    teste.onload = () => usarLogo(candidatos[i]);
     teste.onerror = () => procurarLogo(i + 1);
-    teste.src = src;
+    teste.src = candidatos[i];
   })(0);
 
-  $("#heroEstilo").textContent = `${C.grupo.estilo} · ${C.grupo.cidade}`;
+  $("#heroEstilo").textContent = [C.grupo.estilo, C.grupo.cidade].filter(Boolean).join(" · ");
   $("#heroSlogan").textContent = C.grupo.slogan;
 
   /* ---------- Vídeo de fundo ---------- */
   const video = $("#videoFundo");
   video.muted = true;
   if (C.imagemFundo) video.poster = C.imagemFundo;
-  video.src = C.videoFundo;
-  video.addEventListener("error", () => (video.style.display = "none"));
-  video.play().catch(() => {});
+  if (C.videoFundo) {
+    video.src = C.videoFundo;
+    video.addEventListener("error", () => (video.style.display = "none"));
+    video.play().catch(() => {});
+  } else if (C.imagemFundo) {
+    video.style.display = "none";
+    $("#inicio").style.backgroundImage = `url("${C.imagemFundo.replace(/"/g, "%22")}")`;
+    $("#inicio").style.backgroundSize = "cover";
+    $("#inicio").style.backgroundPosition = "center";
+  } else {
+    video.style.display = "none";
+  }
 
   /* ---------- Apresentação ---------- */
   const A = C.apresentacao;
-  $("#apresentacaoFoto").innerHTML = img(A.foto, nome, "Foto de apresentação<br>assets/img/apresentacao.jpg");
+  $("#apresentacaoFoto").innerHTML = img(A.foto, nome, "Foto de apresentação");
   $("#apresentacaoTitulo").textContent = A.titulo;
-  $("#apresentacaoParagrafos").innerHTML = A.paragrafos.map((p) => `<p>${esc(p)}</p>`).join("");
-  $("#numeros").innerHTML = A.numeros
+  $("#apresentacaoParagrafos").innerHTML = (A.paragrafos || []).map((p) => `<p>${esc(p)}</p>`).join("");
+  $("#numeros").innerHTML = (A.numeros || [])
     .map((n) => `<div class="numero"><strong>${esc(n.valor)}</strong><span>${esc(n.legenda)}</span></div>`).join("");
+  if (!(A.numeros || []).length) $("#numeros").style.display = "none";
 
   /* ---------- Serviços ---------- */
-  $("#listaServicos").innerHTML = C.servicos.map((s) => `
+  if (!(C.servicos || []).length) esconderSecao("servicos");
+  $("#listaServicos").innerHTML = (C.servicos || []).map((s) => `
     <article class="servico revelar">
       <div class="emoji">${esc(s.icone)}</div>
       <h3>${esc(s.titulo)}</h3>
@@ -71,9 +88,10 @@
     </article>`).join("");
 
   /* ---------- Integrantes ---------- */
-  $("#listaIntegrantes").innerHTML = C.integrantes.map((m) => `
+  if (!(C.integrantes || []).length) esconderSecao("integrantes");
+  $("#listaIntegrantes").innerHTML = (C.integrantes || []).map((m) => `
     <article class="integrante revelar">
-      ${img(m.foto, m.nome, "Foto do integrante<br>" + m.foto)}
+      ${img(m.foto, m.nome, "Foto do integrante")}
       <div class="integrante-info">
         <h3>${esc(m.nome)}</h3>
         <span>${esc(m.funcao)}</span><br>
@@ -82,7 +100,9 @@
     </article>`).join("");
 
   /* ---------- Galeria + lightbox ---------- */
-  $("#listaGaleria").innerHTML = C.galeria.map((f, i) => `
+  const galeria = (C.galeria || []).filter(Boolean);
+  if (!galeria.length) esconderSecao("galeria");
+  $("#listaGaleria").innerHTML = galeria.map((f, i) => `
     <button class="foto-galeria revelar" data-i="${i}" aria-label="Ampliar foto ${i + 1}">
       ${img(f, "Foto " + (i + 1), "Foto da galeria<br>" + f)}
     </button>`).join("");
@@ -90,8 +110,8 @@
   const lb = $("#lightbox"), lbImg = $("#lbImg");
   let atual = 0;
   const mostrar = (i) => {
-    atual = (i + C.galeria.length) % C.galeria.length;
-    lbImg.src = C.galeria[atual];
+    atual = (i + galeria.length) % galeria.length;
+    lbImg.src = galeria[atual];
   };
   $("#listaGaleria").addEventListener("click", (e) => {
     const b = e.target.closest(".foto-galeria");
@@ -113,16 +133,17 @@
 
   /* ---------- Vídeos do YouTube (carregam só ao clicar = site rápido) ---------- */
   function idYoutube(link) {
-    const m = String(link).match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([\w-]{11})/);
+    const m = String(link || "").match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([\w-]{11})/);
     return m ? m[1] : (/^[\w-]{11}$/.test(link) ? link : null);
   }
-  $("#listaVideos").innerHTML = C.videos.map((v, i) => {
-    const id = idYoutube(v.link);
-    const frame = id
-      ? `<button class="video-capa" data-id="${id}" aria-label="Assistir ${esc(v.titulo)}">
-           <img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy"><span class="play"></span>
+  const videos = (C.videos || []).map((v) => ({ ...v, id: idYoutube(v.link) })).filter((v) => v.id || MODELO);
+  if (!videos.length) esconderSecao("videos");
+  $("#listaVideos").innerHTML = videos.map((v, i) => {
+    const frame = v.id
+      ? `<button class="video-capa" data-id="${v.id}" aria-label="Assistir ${esc(v.titulo)}">
+           <img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="" loading="lazy"><span class="play"></span>
          </button>`
-      : `<div class="sem-foto" style="position:absolute;inset:0">▶️<br>Vídeo ${i + 1}: cole o link do YouTube<br>em js/config.js</div>`;
+      : `<div class="sem-foto" style="position:absolute;inset:0">▶️<br>Vídeo ${i + 1}: cole o link do YouTube no painel</div>`;
     return `<article class="video-card revelar"><div class="video-frame">${frame}</div><h3>${esc(v.titulo)}</h3></article>`;
   }).join("");
   $("#listaVideos").addEventListener("click", (e) => {
@@ -134,31 +155,36 @@
 
   /* ---------- Spotify ---------- */
   function embedSpotify(link) {
-    const m = String(link).match(/open\.spotify\.com\/(?:intl-[\w-]+\/)?(artist|album|playlist|track|episode|show)\/([\w]+)/);
+    const m = String(link || "").match(/open\.spotify\.com\/(?:intl-[\w-]+\/)?(artist|album|playlist|track|episode|show)\/([\w]+)/);
     return m ? `https://open.spotify.com/embed/${m[1]}/${m[2]}?utm_source=generator&theme=0` : null;
   }
-  const sp = [C.spotify.principal, C.spotify.secundario].map(embedSpotify);
-  $("#spotify").innerHTML = sp.map((url, i) => url
-    ? `<iframe src="${url}" height="380" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="Spotify"></iframe>`
-    : (i === 0 || !sp[0])
-      ? `<div class="sem-foto" style="min-height:380px;border-radius:16px">🎧<br>Player do Spotify ${i + 1}<br>cole o link em js/config.js</div>`
-      : ""
-  ).join("");
-  if (!sp[1] && sp[0]) $("#spotify").style.gridTemplateColumns = "1fr";
-  if (C.spotify.perfil) {
-    $("#spotifyLink").innerHTML = `<a class="btn btn-spotify" href="${esc(C.spotify.perfil)}" target="_blank" rel="noopener">Ouvir no Spotify ↗</a>`;
+  const S = C.spotify || {};
+  const sp = [S.principal, S.secundario].map(embedSpotify).filter(Boolean);
+  if (sp.length) {
+    $("#spotify").innerHTML = sp.map((url) =>
+      `<iframe src="${url}" height="380" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="Spotify"></iframe>`).join("");
+    if (sp.length === 1) $("#spotify").style.gridTemplateColumns = "1fr";
+  } else if (MODELO) {
+    $("#spotify").innerHTML = `<div class="sem-foto" style="min-height:380px;border-radius:16px">🎧<br>Player do Spotify: cole o link no painel</div>`;
+    $("#spotify").style.gridTemplateColumns = "1fr";
+  } else if (!S.perfil) {
+    esconderSecao("musicas");
+  }
+  if (S.perfil) {
+    $("#spotifyLink").innerHTML = `<a class="btn btn-spotify" href="${esc(S.perfil)}" target="_blank" rel="noopener">Ouvir no Spotify ↗</a>`;
   }
 
   /* ---------- Agenda + download .ics ---------- */
   const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
   const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
 
-  const shows = C.agenda
+  const shows = (C.agenda || [])
+    .filter((s) => /^\d{4}-\d{2}-\d{2}$/.test(s.data || ""))
     .map((s) => {
       const [a, m, d] = s.data.split("-").map(Number);
       const [h, min] = (s.hora || "20:00").split(":").map(Number);
-      const inicio = new Date(a, m - 1, d, h, min);
-      const fim = new Date(inicio.getTime() + (s.duracaoHoras || 3) * 3600000);
+      const inicio = new Date(a, m - 1, d, h || 0, min || 0);
+      const fim = new Date(inicio.getTime() + (Number(s.duracaoHoras) || 3) * 3600000);
       return { ...s, inicio, fim, passado: new Date(a, m - 1, d) < hoje };
     })
     .filter((s) => C.mostrarShowsPassados || !s.passado)
@@ -224,24 +250,28 @@
   btnAgenda.onclick = () => baixar(shows, `agenda-${slug(nome)}.ics`);
 
   /* ---------- Contato ---------- */
-  const K = C.contato;
-  const linkWhats = (msg) => `https://wa.me/${K.whatsapp}?text=${encodeURIComponent(msg)}`;
+  const K = C.contato || {};
+  const numero = String(K.whatsapp || "").replace(/\D/g, "");
+  const linkWhats = (msg) => `https://wa.me/${numero}?text=${encodeURIComponent(msg)}`;
   const cards = [
-    K.whatsapp && { e: "💬", t: "WhatsApp", v: K.telefoneExibido, h: linkWhats(K.mensagemWhats) },
+    numero && { e: "💬", t: "WhatsApp", v: K.telefoneExibido || numero, h: linkWhats(K.mensagemWhats || "") },
     K.email && { e: "✉️", t: "E-mail", v: K.email, h: `mailto:${K.email}` },
     K.instagram && { e: "📸", t: "Instagram", v: K.instagram.replace(/https?:\/\/(www\.)?instagram\.com\//, "@").replace(/\/$/, ""), h: K.instagram },
-    C.spotify.perfil && { e: "🎧", t: "Spotify", v: "Ouça nossas músicas", h: C.spotify.perfil },
+    S.perfil && { e: "🎧", t: "Spotify", v: "Ouça nossas músicas", h: S.perfil },
   ].filter(Boolean);
   $("#contatoCards").innerHTML = cards.map((c) => `
     <a class="contato-card" href="${esc(c.h)}" target="_blank" rel="noopener">
       <span class="emoji">${c.e}</span><span><small>${c.t}</small><strong>${esc(c.v)}</strong></span>
     </a>`).join("");
-  $("#whatsFlutuante").href = linkWhats(K.mensagemWhats);
+  if (numero) $("#whatsFlutuante").href = linkWhats(K.mensagemWhats || "");
+  else $("#whatsFlutuante").style.display = "none";
+  if (!numero) $('[data-via="whats"]').style.display = "none";
+  if (!K.email) $('[data-via="email"]').style.display = "none";
 
   $("#formContato").addEventListener("submit", (e) => {
     e.preventDefault();
     const f = new FormData(e.target);
-    const via = e.submitter?.dataset.via || "whats";
+    const via = e.submitter?.dataset.via || (numero ? "whats" : "email");
     const data = f.get("data") ? f.get("data").split("-").reverse().join("/") : "a definir";
     const texto = `Olá, ${nome}! Vim pelo presskit.\n\n` +
       `Nome: ${f.get("nome")}\nTelefone: ${f.get("telefone") || "-"}\n` +
@@ -254,10 +284,10 @@
   });
 
   /* ---------- Rodapé ---------- */
-  const redes = [["Instagram", K.instagram], ["Facebook", K.facebook], ["TikTok", K.tiktok], ["Spotify", C.spotify.perfil]]
+  const redes = [["Instagram", K.instagram], ["Facebook", K.facebook], ["TikTok", K.tiktok], ["Spotify", S.perfil]]
     .filter((r) => r[1]);
   $("#redes").innerHTML = redes.map(([n, h]) => `<a href="${esc(h)}" target="_blank" rel="noopener">${n}</a>`).join("");
-  $("#copyright").textContent = `© ${new Date().getFullYear()} ${nome} · ${C.grupo.cidade}`;
+  $("#copyright").textContent = `© ${new Date().getFullYear()} ${nome}${C.grupo.cidade ? " · " + C.grupo.cidade : ""}`;
 
   /* ---------- Modo escuro ---------- */
   $("#btnTema").addEventListener("click", () => {
@@ -280,4 +310,4 @@
     entradas.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("visivel"); obs.unobserve(en.target); } });
   }, { threshold: 0.12 });
   document.querySelectorAll(".revelar").forEach((el) => obs.observe(el));
-})();
+}

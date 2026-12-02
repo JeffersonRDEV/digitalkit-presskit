@@ -1,26 +1,40 @@
-# Presskit — Grupo de Pagode (modelo reutilizável)
+# Presskit para grupos e artistas (com painel do cliente)
 
-Abra `index.html` no navegador (ou use a extensão **Live Server** do VS Code).
+Site de presskit com vídeo de fundo, galeria, YouTube, Spotify, agenda que o público baixa no calendário, rider técnico com mapa de palco e modo escuro.
+O **cliente edita tudo sozinho** pelo painel, em `/painel/`.
 
-## Onde mexer
+## Como funciona
 
-| O que mudar | Arquivo |
+```
+Visitante ──► index.html ──lê──► Supabase (textos, cores, agenda, fotos)
+Cliente   ──► painel/    ──login, edita e salva──► Supabase
+```
+
+- **Com o Supabase configurado:** o site mostra o que o cliente salvou no painel.
+- **Sem o Supabase:** o site usa `js/config.js`, e o painel abre em **modo demonstração** (salva só no navegador). Serve para você mostrar o sistema antes da venda.
+
+**Para entregar a um cliente novo, siga o [GUIA-SUPABASE.md](GUIA-SUPABASE.md).**
+
+## Arquivos
+
+| Arquivo | Para que serve |
 |---|---|
-| Cores, fontes, escurecimento do vídeo | `css/tema.css` |
-| Nome, textos, serviços, integrantes, galeria, YouTube, Spotify, agenda, contato | `js/config.js` |
-| Vídeo de fundo | `assets/video/fundo.mp4` |
-| Fotos | `assets/img/` (capa, apresentação), `assets/img/galeria/`, `assets/img/integrantes/` |
+| `index.html` | O site |
+| `painel/` | Painel do cliente (login, edição, envio de fotos) |
+| `js/supabase-config.js` | **Endereço e chave do Supabase do cliente** (preencher por cliente) |
+| `js/config.js` | Conteúdo padrão / ponto de partida de cada cliente |
+| `css/tema.css` | Cores e tamanhos padrão (o cliente pode trocar as cores no painel) |
+| `supabase/setup.sql` | Script que prepara o banco do cliente (rodar uma vez) |
+| `js/dados.js`, `js/main.js`, `js/rider.js`, `js/iniciar.js`, `css/style.css` | Funcionamento do site; não precisa mexer |
 
-Não precisa mexer em `index.html`, `css/style.css` nem `js/main.js`.
+## Testar no seu computador
 
-## Dicas rápidas
+Use a extensão **Live Server** do VS Code e abra:
+- Site: `http://127.0.0.1:5500/`
+- Painel: `http://127.0.0.1:5500/painel/`
 
-- **Logo:** coloque `logo.png` (ou `.svg`, `.webp`, `.jpg`) em `assets/img/`. Ela entra no lugar do nome no topo e no início. Se não houver arquivo, aparece o nome em letras. Prefira fundo transparente.
-- **YouTube:** cole o link normal do vídeo em `videos` (`youtube.com/watch?v=...` ou `youtu.be/...`).
-- **Spotify:** no app, `...` › Compartilhar › Copiar link. Serve artista, álbum, playlist ou música.
-- **Agenda:** adicione um bloco `{ data: "AAAA-MM-DD", hora: "HH:MM", ... }`. Os visitantes baixam cada show ou a agenda toda (arquivo `.ics`, que abre no Google Agenda, iPhone e Outlook). Shows que já passaram somem sozinhos.
-- **Rider técnico (mapa de palco):** abra `index.html?editar` (com Live Server: `http://127.0.0.1:5500/index.html?editar`). Arraste os itens, use duplo clique para renomear ou trocar o ícone, `×` para remover e "+ Adicionar" para incluir. Clique em **Copiar código** e cole em `js/config.js` no lugar do `itens: [...]` do palco que você editou (`palcoFrente` ou `palco360`). Para esconder um dos palcos, use `mostrar: false`. A lista de canais e as necessidades técnicas ficam em `rider.canais` e `rider.necessidades`. O botão "Baixar rider (PDF)" abre a impressão só com o rider; escolha "Salvar como PDF".
-- **WhatsApp:** só números, com 55 + DDD (ex.: `5511987654321`).
-- **Vídeo de fundo:** MP4 de 10–30 s, sem áudio, até ~15 MB. Sites grátis: Pexels, Pixabay, Mixkit.
-- **Novo cliente:** copie a pasta inteira, troque `tema.css`, `config.js` e as fotos.
-- Enquanto uma foto não existir, aparece um quadro tracejado indicando onde ela entra.
+O painel não funciona abrindo o arquivo com duplo clique: precisa de um servidor (Live Server ou o site publicado).
+
+## Logo sem Supabase
+
+Sem uma logo enviada pelo painel, o site procura `assets/img/logo.png` (ou `.svg`, `.webp`, `.jpg`). Se não achar, mostra o nome em letras.

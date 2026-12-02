@@ -1,11 +1,28 @@
 /* =====================================================================
-   CONFIGURAÇÃO DO PRESSKIT  —  todo o conteúdo do cliente fica aqui
+   CONTEÚDO PADRÃO DO PRESSKIT
    ---------------------------------------------------------------------
+   Depois que o Supabase estiver ligado (js/supabase-config.js), o
+   CLIENTE altera tudo pelo painel (endereço-do-site/painel/) e o que
+   ele salvar substitui o que está aqui.
+
+   Este arquivo vira o "ponto de partida" de cada cliente novo e o
+   conteúdo usado quando o Supabase não está configurado.
    Edite os textos entre aspas. Não apague vírgulas nem chaves { }.
-   Cores ficam em css/tema.css.
    ===================================================================== */
 
 const CONFIG = {
+
+  /* ---------- LOGO ----------
+     Endereço da logo. Vazio = procura assets/img/logo.png (.svg/.webp/.jpg);
+     se não achar, mostra o nome em letras. */
+  logo: "",
+
+  /* ---------- CORES E TAMANHOS ----------
+     Vazio = usa o que está em css/tema.css. O painel preenche isto. */
+  tema: {
+    primaria: "", secundaria: "", acento: "", textoBotao: "", palcoPiso: "",
+    videoEscurecer: "", logoTopo: "", logoInicio: "",
+  },
 
   /* ---------- IDENTIDADE ---------- */
   grupo: {
@@ -89,9 +106,7 @@ const CONFIG = {
   },
 
   /* ---------- RIDER TÉCNICO (MAPA DE PALCO) ----------
-     Jeito fácil de editar: abra o site com ?editar no final do endereço
-     (ex.: index.html?editar), arraste os itens no palco e clique em
-     "Copiar código". Depois cole no lugar do "itens: [...]" do palco certo.
+     O jeito fácil de editar é pelo painel (arrastando os itens no palco).
      x e y vão de 0 a 100 (x = esquerda→direita · y = fundo→frente do palco). */
   rider: {
     palcoFrente: {
