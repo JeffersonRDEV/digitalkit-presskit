@@ -12,6 +12,6 @@
    ===================================================================== */
 
 const SUPABASE = {
-  url:   "",
-  chave: "",
+  url:   "https://inzspuwvmsmqwwfiftju.supabase.co",
+  chave: "sb_publishable_u1jpGI4Du7XHnMFAKtlHCA_3g6TipOO",
 };

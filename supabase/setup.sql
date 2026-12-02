@@ -49,6 +49,13 @@ drop policy if exists "admins se veem" on public.admins;
 create policy "admins se veem" on public.admins
   for select using (public.eh_admin());
 
+-- 3b) Permissões de acesso pela API (projetos novos do Supabase não liberam sozinhos)
+grant usage on schema public to anon, authenticated;
+grant select on public.presskit to anon, authenticated;
+grant update on public.presskit to authenticated;
+grant select on public.admins to authenticated;
+grant execute on function public.eh_admin() to anon, authenticated;
+
 -- 4) Armazenamento de fotos, logo e vídeo (bucket público "midia")
 insert into storage.buckets (id, name, public)
 values ('midia', 'midia', true)
